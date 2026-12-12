@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 620" width="600" height="620" font-family="'Yu Gothic UI','Meiryo',sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d33"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="600" height="620" rx="16" fill="#fff"/>
+
+  <!-- 十分条件 -->
+  <text x="150" y="52" font-size="30" font-weight="bold" text-anchor="middle" fill="#222">十分条件</text>
+  <rect x="60" y="80" width="180" height="72" rx="8" fill="#fff" stroke="#222" stroke-width="4"/>
+  <text x="150" y="127" font-size="30" font-weight="bold" text-anchor="middle" fill="#222">結果</text>
+  <line x1="150" y1="378" x2="150" y2="158" stroke="#222" stroke-width="5" marker-end="url(#arrow)"/>
+  <text x="166" y="275" font-size="22" fill="#555">ならば</text>
+  <rect x="60" y="380" width="180" height="72" rx="8" fill="#fff" stroke="#222" stroke-width="4"/>
+  <text x="150" y="427" font-size="30" font-weight="bold" text-anchor="middle" fill="#222">原因</text>
+  <text x="150" y="512" font-size="24" text-anchor="middle" fill="#222">「A ならば B」</text>
+  <text x="150" y="556" font-size="22" text-anchor="middle" fill="#555">現状を分析する</text>
+  <text x="150" y="588" font-size="20" text-anchor="middle" fill="#777">なぜ問題が起きるか</text>
+
+  <!-- 必要条件 -->
+  <text x="450" y="52" font-size="30" font-weight="bold" text-anchor="middle" fill="#d33">必要条件</text>
+  <rect x="360" y="80" width="180" height="72" rx="8" fill="#fff" stroke="#d33" stroke-width="4"/>
+  <text x="450" y="127" font-size="30" font-weight="bold" text-anchor="middle" fill="#222">目的</text>
+  <line x1="450" y1="378" x2="450" y2="158" stroke="#d33" stroke-width="5" marker-end="url(#arrow-red)"/>
+  <text x="466" y="275" font-size="22" fill="#d33">のためには</text>
+  <rect x="360" y="380" width="180" height="72" rx="8" fill="#fff" stroke="#d33" stroke-width="4"/>
+  <text x="450" y="427" font-size="30" font-weight="bold" text-anchor="middle" fill="#222">前提</text>
+  <text x="450" y="512" font-size="24" text-anchor="middle" fill="#222">「B のためには A が要る」</text>
+  <text x="450" y="556" font-size="22" text-anchor="middle" fill="#555">未来をつくる</text>
+  <text x="450" y="588" font-size="20" text-anchor="middle" fill="#777">何を揃えればゴールに届くか</text>
+</svg>

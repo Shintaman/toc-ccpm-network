@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOC-CCPM（名簿）</title>
+<!-- タブのアイコン: ヘッダーのロゴ（.mark）と同じ形。file:// や 1 ファイル版でも出るように埋め込む -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cstyle%3Epath{fill:none;stroke:%23c43a2f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}circle{fill:%23c43a2f}@media (prefers-color-scheme:dark){path{stroke:%23f06a5f}circle{fill:%23f06a5f}}%3C/style%3E%3Ccircle cx='20' cy='12' r='3'/%3E%3Cpath d='M4 5h6l5 7M4 19h6l5-7M4 12h11'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<!-- 名簿のエディタ。計画の部品は読み込まない（test/architecture.test.js が確かめる）。共有サーバー（server.js）では配らない -->
+<body class="mode-roster">
+<!--app:start-->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="20" cy="12" r="3"></circle><path d="M4 5h6l5 7M4 19h6l5-7M4 12h11"></path></svg>
+      <h1 class="proj-title">名簿</h1>
+      <span class="rs-file" id="fileName"></span>
+    </div>
+    <div class="actions">
+      <span class="save-state" id="saveState" aria-live="polite"></span>
+      <button type="button" class="btn small" id="btnOpen">開く…</button>
+      <button type="button" class="btn small" id="btnNew">新しく作る…</button>
+      <button type="button" class="btn small" id="btnClose" hidden>閉じる</button>
+      <button type="button" class="btn small primary" id="btnSave" title="保存の前にファイルを読み直し、外で変わっていれば上書きしません（Ctrl / ⌘ + S）" disabled>保存</button>
+      <span class="save-state" id="appVersion"></span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <main class="rs-main">
+    <div class="rs-body" id="rosterBody"></div>
+  </main>
+</div>
+
+<div class="modal-back" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<!--app:end-->
+<!-- ドメイン層 -->
+<script src="src/domain/dates.js"></script>
+<script src="src/domain/roster.js"></script>
+<!-- アプリケーション層 -->
+<script src="src/application/roster-service.js"></script>
+<!-- インフラ層 -->
+<script src="src/infrastructure/app-version.js"></script>
+<script src="src/infrastructure/file-repository.js"></script>
+<script src="src/infrastructure/roster-store.js"></script>
+<!-- 表示層 -->
+<script src="src/presentation/format.js"></script>
+<script src="src/presentation/shell.js"></script>
+<script src="src/presentation/roster-editor.js"></script>
+<!-- 組み立て -->
+<script src="src/resources-main.js"></script>
+</body>
+</html>

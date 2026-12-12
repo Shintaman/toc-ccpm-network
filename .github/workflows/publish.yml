@@ -1,0 +1,155 @@
+# 共通のワークフロー: GitHub のイシューから計画の JSON を組み立てる（docs/github-format.md）。
+# plan-files を渡すと、ファイル版の計画の JSON もそのまま置く（PM の計画をチームに見るだけで見せる。docs/setup.md の「応用」）。
+# プロジェクトのリポジトリか、ダッシュボードのリポジトリの数行のワークフローから呼ぶ（docs/github-setup.md）。
+# 組み立てた計画は Actions の成果物（artifact）にする。pages を true にすると、見るだけのページと一緒に Pages に配る
+# （呼ぶ側で Pages の Source を GitHub Actions にする）。呼ぶ側の permissions には、pages を使わないときも
+# contents: read・issues: read・pages: write・id-token: write を書く（下の publish のジョブが求めるので、
+# 渡さないと、そのジョブを動かさない呼び方でも起動の前に断られる）。
+name: TOC-CCPM の計画を組み立てる
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: 設定ファイル（呼んだリポジトリの中のパス）
+        type: string
+        default: .github/toc-ccpm.json
+      tool-repository:
+        description: ツールのリポジトリ
+        type: string
+        default: Shintaman/toc-ccpm-network
+      tool-ref:
+        description: ツールの版（ブランチかタグ）
+        type: string
+        default: main
+      plan-files:
+        description: ファイル版の計画の JSON（呼んだリポジトリの中のパス。1 行に 1 つ、* を使える）。渡したときは、設定ファイルがなくてもよい
+        type: string
+        default: ''
+      pages:
+        description: 見るだけのページと計画を Pages に配る
+        type: boolean
+        default: false
+    secrets:
+      TOC_APP_ID:
+        description: GitHub App の App ID（ほかのリポジトリを読むとき）
+        required: false
+      TOC_APP_PRIVATE_KEY:
+        description: GitHub App の秘密鍵
+        required: false
+
+permissions:
+  contents: read
+  issues: read
+
+# Actions の分はジョブごとに 1 分に切り上げて数えるので、組み立てと配りは 1 つのジョブ（publish）で行う。
+# publish はジョブ全体が github-pages の環境に入る（配ってよいブランチの決まりが、組み立ての前に効く）。
+# Pages を使わない呼び方（成果物に残すだけ）は、環境に入らず Pages 用の成果物も作らない build のジョブで動かす。
+# 手順は publish に 1 度だけ書き、build にはアンカー（&名前 / *名前）で写す（test/publish-workflow.test.js が確かめる）。
+jobs:
+  publish:
+    if: inputs.pages
+    runs-on: ubuntu-slim
+    # ubuntu-slim はジョブが 15 分までなので、止まったときに分を使い切らないよう 10 分で切る（ふだんは 30 秒ほど）
+    timeout-minutes: 10
+    env: &env
+      HAS_APP: ${{ secrets.TOC_APP_ID != '' }}
+    # 重なった実行は 1 つずつ順に動かし、待っている分は最後の 1 回にまとめる（走っている実行は止めない）
+    concurrency: &concurrency
+      group: toc-ccpm-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - &checkout-caller
+        name: 設定ファイルと計画を取ってくる
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            ${{ inputs.config }}
+            ${{ inputs.plan-files }}
+          sparse-checkout-cone-mode: false
+          path: caller
+          persist-credentials: false # 後の手順で git を使わないので、トークンを残さない
+
+      - &app-token
+        name: GitHub App のトークンを作る
+        id: app
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.TOC_APP_ID }}
+          private-key: ${{ secrets.TOC_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - &checkout-tool
+        name: ツールを取ってくる
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.tool-repository }}
+          ref: ${{ inputs.tool-ref }}
+          token: ${{ steps.app.outputs.token || github.token }}
+          path: tool
+          persist-credentials: false
+
+      - &setup-node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false # 秘密を扱うワークフローなので、キャッシュを使わない
+
+      # 配るサイトのフォルダ（index.html・package.json・plans/）をつくる。Codespaces や手元と同じ scripts/site.js
+      - &build-site
+        name: 計画を組み立て、サイトをつくる
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          CONFIG: ${{ inputs.config }}
+          PLAN_FILES: ${{ inputs.plan-files }}
+        run: |
+          args=()
+          # 計画のファイルを渡されたときは、設定ファイルがあればイシューからも組み立てる。渡されなければ設定ファイルは要る
+          if [ -z "$PLAN_FILES" ] || [ -f "caller/$CONFIG" ]; then args+=(--config "caller/$CONFIG"); fi
+          while IFS= read -r pat; do
+            [ -z "$pat" ] && continue
+            shopt -s nullglob; files=(caller/$pat); shopt -u nullglob
+            if [ ${#files[@]} -eq 0 ]; then echo "計画のファイルが見つかりません: $pat"; exit 1; fi
+            for f in "${files[@]}"; do args+=(--plan-file "$f"); done
+          done <<< "$PLAN_FILES"
+          node tool/scripts/site.js "${args[@]}" --out site
+
+      - &upload-plans
+        name: 組み立てた計画を残す
+        uses: actions/upload-artifact@v7
+        with:
+          name: toc-ccpm-plans
+          path: site/plans
+          retention-days: 14
+
+      - name: Pages に配るものを残す
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Pages に配る
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+  build:
+    if: ${{ !inputs.pages }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    env: *env
+    concurrency: *concurrency
+    steps:
+      - *checkout-caller
+      - *app-token
+      - *checkout-tool
+      - *setup-node
+      - *build-site
+      - *upload-plans

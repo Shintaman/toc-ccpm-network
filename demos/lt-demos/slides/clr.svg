@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 620" width="720" height="620" font-family="'Yu Gothic UI','Meiryo',sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#777"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="720" height="620" rx="16" fill="#fff"/>
+
+  <!-- ⑦ ぐるぐる回っていないか：B から A へ戻る線 -->
+  <path d="M402,72 C690,72 690,495 614,495" fill="none" stroke="#777" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrow-dim)"/>
+
+  <!-- ⑥ A ⇢ E -->
+  <line x1="560" y1="458" x2="551" y2="286" stroke="#777" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrow-dim)"/>
+
+  <!-- A → B, C → B -->
+  <line x1="500" y1="458" x2="372" y2="126" stroke="#222" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="330" y1="458" x2="330" y2="126" stroke="#222" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <!-- バナナ（AND） -->
+  <ellipse cx="384" cy="300" rx="82" ry="18" fill="none" stroke="#e8833a" stroke-width="5"/>
+  <text x="399" y="352" font-size="17" fill="#c0601a" font-weight="bold" text-anchor="middle">AND（バナナ）</text>
+
+  <!-- D → B（OR） -->
+  <path d="M120,458 C120,250 200,88 254,84" fill="none" stroke="#777" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrow-dim)"/>
+  <text x="146" y="214" font-size="20" fill="#555" font-weight="bold" text-anchor="end">OR</text>
+
+  <!-- 箱 -->
+  <rect x="260" y="40" width="140" height="80" rx="8" fill="#fff" stroke="#222" stroke-width="4"/>
+  <text x="330" y="92" font-size="34" text-anchor="middle" font-weight="bold" fill="#222">B</text>
+
+  <rect x="470" y="460" width="140" height="70" rx="8" fill="#fff" stroke="#222" stroke-width="4"/>
+  <text x="540" y="507" font-size="34" text-anchor="middle" font-weight="bold" fill="#222">A</text>
+
+  <rect x="260" y="460" width="140" height="70" rx="8" fill="#fff" stroke="#777" stroke-width="3" stroke-dasharray="8 7"/>
+  <text x="330" y="507" font-size="34" text-anchor="middle" font-weight="bold" fill="#555">C</text>
+
+  <rect x="50" y="460" width="140" height="70" rx="8" fill="#fff" stroke="#777" stroke-width="3" stroke-dasharray="8 7"/>
+  <text x="120" y="507" font-size="34" text-anchor="middle" font-weight="bold" fill="#555">D</text>
+
+  <rect x="485" y="232" width="120" height="50" rx="8" fill="#fff" stroke="#777" stroke-width="3" stroke-dasharray="8 7"/>
+  <text x="545" y="267" font-size="28" text-anchor="middle" font-weight="bold" fill="#555">E</text>
+
+  <!-- 質問の番号 -->
+  <g font-size="28" font-weight="bold" fill="#d33" text-anchor="middle">
+    <text x="430" y="48">①</text>
+    <text x="540" y="572">①</text>
+    <text x="446" y="236">②</text>
+    <text x="420" y="166">③</text>
+    <text x="330" y="572">④</text>
+    <text x="120" y="572">⑤</text>
+    <text x="545" y="220">⑥</text>
+    <text x="700" y="300">⑦</text>
+  </g>
+</svg>

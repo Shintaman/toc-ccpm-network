@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOC-CCPM（GitHub ビュー版）</title>
+<!-- タブのアイコン: ヘッダーのロゴ（.mark）と同じ形。file:// や 1 ファイル版でも出るように埋め込む -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cstyle%3Epath{fill:none;stroke:%23c43a2f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}circle{fill:%23c43a2f}@media (prefers-color-scheme:dark){path{stroke:%23f06a5f}circle{fill:%23f06a5f}}%3C/style%3E%3Ccircle cx='20' cy='12' r='3'/%3E%3Cpath d='M4 5h6l5 7M4 19h6l5-7M4 12h11'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<!-- 見るだけのページ。編集・保存の部品は読み込まない（test/architecture.test.js が確かめる） -->
+<body class="mode-view">
+<!--app:start-->
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="20" cy="12" r="3"></circle><path d="M4 5h6l5 7M4 19h6l5-7M4 12h11"></path></svg>
+      <h1 class="proj-title" id="projTitle">読み込んでいます…</h1>
+      <label class="plan-picker" id="planPickerCtl" hidden>計画 <select id="planPicker" aria-label="計画を切り替える"></select></label>
+    </div>
+    <div class="metrics" id="metrics" aria-live="polite"></div>
+    <div class="actions">
+      <span class="view-badge" title="GitHub のイシューから組み立てた計画です。直すのは GitHub のイシューで行います">見るだけ</span>
+      <span class="save-state" id="builtAt" aria-live="polite"></span>
+      <button type="button" class="icon-btn" id="btnReload" title="組み立て直した計画を読み直す" aria-label="読み直す"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg></button>
+      <span class="save-state" id="appVersion"></span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <nav class="viewbar">
+    <div class="tabs" role="tablist" aria-label="ビュー"></div>
+    <div class="legend" aria-hidden="true"></div>
+    <label class="owner-filter" id="ownerFilterCtl" hidden title="選んだ担当者の作業だけを濃く表示します">担当者 <select id="ownerFilter" aria-label="担当者で絞り込む"></select></label>
+    <label class="level-toggle hide-done" id="hideDoneCtl" hidden title="完了した作業と到達したマイルストーンを隠し、残りの作業だけで並べ直します（表示だけで、計画は変えません）"><input type="checkbox" id="hideDone"> 完了を隠す<span id="hideDoneCount" aria-live="polite"></span></label>
+    <label class="jump" id="jumpCtl" hidden title="番号（#45 など）を入れて Enter で、その箱を選んで画面の中に出します（/ か # のキーでここへ）"># <input type="text" id="jumpNo" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="番号" aria-label="番号で箱を探す"><span class="jump-msg" id="jumpMsg" aria-live="polite"></span></label>
+    <div class="seg time-scale" id="scaleCtl" role="group" aria-label="横の縮尺" hidden>
+      <button type="button" data-scale="day" aria-pressed="true" title="1 日ずつ" aria-label="1 日ずつ表示">日</button>
+      <button type="button" data-scale="week" aria-pressed="false" title="週ごと（月曜に日付）" aria-label="週ごとに表示">週</button>
+      <button type="button" data-scale="month" aria-pressed="false" title="月ごと" aria-label="月ごとに表示">月</button>
+    </div>
+    <div class="zoom" id="zoomCtl">
+      <button type="button" class="icon-btn" data-zoom="out" aria-label="縮小">−</button>
+      <button type="button" class="btn small" data-zoom="fit">全体</button>
+      <button type="button" class="icon-btn" data-zoom="in" aria-label="拡大">＋</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <section class="stage" id="stage">
+      <svg id="canvas" class="canvas" aria-label="ネットワーク図">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" class="hatch-bg"></rect>
+            <line x1="0" y1="0" x2="0" y2="6" class="hatch-line"></line>
+          </pattern>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow-head"></path></marker>
+          <marker id="arrowCrit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow-head crit"></path></marker>
+          <marker id="arrowSel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow-head sel"></path></marker>
+        </defs>
+        <g id="viewport"></g>
+      </svg>
+      <div class="list-view" id="listView" hidden></div>
+      <div class="list-view kanban-view" id="kanbanView" hidden></div>
+      <p class="stage-hint" id="stageHint"></p>
+    </section>
+    <aside class="panel" id="panel" aria-label="詳細"></aside>
+  </main>
+</div>
+
+<div class="modal-back" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<!--app:end-->
+<!-- ドメイン層 -->
+<script src="src/domain/dates.js"></script>
+<script src="src/domain/holidays.js"></script>
+<script src="src/domain/calendar.js"></script>
+<script src="src/domain/baseline.js"></script>
+<script src="src/domain/odsc.js"></script>
+<script src="src/domain/project.js"></script>
+<script src="src/domain/members.js"></script>
+<script src="src/domain/network.js"></script>
+<script src="src/domain/schedule.js"></script>
+<!-- アプリケーション層 -->
+<script src="src/application/plan-reader-service.js"></script>
+<!-- インフラ層 -->
+<script src="src/infrastructure/app-version.js"></script>
+<script src="src/infrastructure/plan-feed.js"></script>
+<!-- 表示層 -->
+<script src="src/presentation/format.js"></script>
+<script src="src/presentation/view-context.js"></script>
+<script src="src/presentation/node-card.js"></script>
+<script src="src/presentation/network-layout.js"></script>
+<script src="src/presentation/network-view.js"></script>
+<script src="src/presentation/gantt-parts.js"></script>
+<script src="src/presentation/timeline-view.js"></script>
+<script src="src/presentation/summary-view.js"></script>
+<script src="src/presentation/resource-view.js"></script>
+<script src="src/presentation/list-view.js"></script>
+<script src="src/presentation/kanban-view.js"></script>
+<script src="src/presentation/header.js"></script>
+<script src="src/presentation/viewer-panel.js"></script>
+<script src="src/presentation/viewport.js"></script>
+<script src="src/presentation/shell.js"></script>
+<script src="src/presentation/plan-view.js"></script>
+<script src="src/presentation/viewer-controller.js"></script>
+<!-- 組み立て -->
+<script src="src/viewer-main.js"></script>
+</body>
+</html>

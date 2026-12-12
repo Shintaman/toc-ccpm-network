@@ -1,0 +1,14 @@
+{
+  "name": "toc-backward-network",
+  "version": "0.18.1",
+  "private": true,
+  "bin": { "toc-ccpm-network": "scripts/toc.js" },
+  "description": "AI エージェントと進める TOC-CCPM。原因と結果で遡る逆算ネットワーク図でやることを整理するツール",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

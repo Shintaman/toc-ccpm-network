@@ -1,0 +1,61 @@
+{
+  "schema": 6,
+  "project": {
+    "name": "よるのゆうびん 体験版の出展",
+    "bufferRatio": 0.5,
+    "startDate": "2026-11-25",
+    "leveling": true,
+    "nonWorking": {
+      "weekends": true,
+      "national": true,
+      "extra": []
+    },
+    "baseline": null,
+    "baselineHistory": [],
+    "rosterOrg": null,
+    "lastNo": 1,
+    "revision": 0,
+    "updatedAt": "2026-11-25T13:03:54.327Z"
+  },
+  "members": [
+    {
+      "id": "m1",
+      "name": "自分",
+      "ref": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "g1",
+      "no": 1,
+      "title": "展示会で「よるのゆうびん」の体験版を遊んでもらえている",
+      "kind": "goal",
+      "duration": 0,
+      "ownerId": null,
+      "status": "todo",
+      "remaining": null,
+      "actual": null,
+      "startedOn": null,
+      "finishedOn": null,
+      "note": "",
+      "objective": "遊んだ人に面白さを伝えて、ウィッシュリストに登録してもらう",
+      "deliverables": [
+        "体験版のビルド",
+        "試遊台",
+        "Steam ストアページ"
+      ],
+      "successCriteria": [
+        {
+          "text": "初めての人が説明なしで 5 分遊べる",
+          "met": false
+        },
+        {
+          "text": "会場でストアページの QR コードを渡せる",
+          "met": false
+        }
+      ],
+      "fixedOn": "2027-01-31"
+    }
+  ],
+  "links": []
+}

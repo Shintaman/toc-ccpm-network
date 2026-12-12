@@ -1,0 +1,12 @@
+#!/bin/sh
+# main を送るときに、版を上げたか確かめる（scripts/check-version.js）。
+# 使うには: git config core.hooksPath .githooks（docs/development.md）
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ "$local_sha" = "$zero" ] && continue
+  base="$remote_sha"
+  [ "$base" = "$zero" ] && base="origin/main"
+  node scripts/check-version.js "$base" "$local_sha" || exit 1
+done
+exit 0
