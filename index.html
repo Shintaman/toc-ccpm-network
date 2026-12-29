@@ -1,157 +1,310 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI エージェントと進める TOC-CCPM</title>
-<!-- タブのアイコン: ヘッダーのロゴ（.mark）と同じ形。file:// や 1 ファイル版でも出るように埋め込む -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cstyle%3Epath{fill:none;stroke:%23c43a2f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}circle{fill:%23c43a2f}@media (prefers-color-scheme:dark){path{stroke:%23f06a5f}circle{fill:%23f06a5f}}%3C/style%3E%3Ccircle cx='20' cy='12' r='3'/%3E%3Cpath d='M4 5h6l5 7M4 19h6l5-7M4 12h11'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOC-CCPM | クラウド版への移行と計画のダウンロード</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006960'/%3E%3Cpath d='M8 9h7v14H8m7-7h9' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M5 6h6v6H5zm0 14h6v6H5zm15-8h8v8h-8z' fill='%2397f5d3'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f7f8;
+      color: #193548;
+      font: 1rem/1.75 system-ui, "Yu Gothic", Meiryo, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    main { max-width: 960px; margin: auto; padding: 42px 24px; }
+    h1, h2, h3, p, ol { margin: 0; }
+    h1 { text-wrap: balance; font-size: clamp(1.55rem, 3.6vw, 2rem); line-height: 1.45; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1.1rem; }
+    header { padding: 0 4px 28px; }
+    header p { margin-top: 10px; }
+    a, button, summary { cursor: pointer; }
+    :focus-visible { outline: 3px solid #2465c3; outline-offset: 4px; }
+    .action, button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 9px 18px;
+      border: 1px solid #006b60;
+      border-radius: 8px;
+      background: #006b60;
+      color: white;
+      text-decoration: none;
+      font: inherit;
+      font-weight: 700;
+    }
+    .action { margin-top: 18px; gap: 16px; }
+    .action:hover, button:hover { background: #004e46; color: white; }
+    button { background: white; color: #006b60; font-size: .9rem; }
+    .steps, .rescue {
+      padding: 24px 28px;
+      border-radius: 14px;
+      background: white;
+      border: 1px solid #d5e0e5;
+    }
+    .steps { background: #e5f4ef; border-color: #cbe7de; }
+    ol { padding: 0; list-style: none; display: flex; gap: 24px; margin: 16px 0; }
+    li { flex: 1; }
+    li strong { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+    li span {
+      display: inline-grid;
+      place-items: center;
+      background: #006b60;
+      color: white;
+      width: 26px;
+      border-radius: 50%;
+      font-size: .9rem;
+    }
+    li p, .note, aside, .meta, .empty { font-size: .92rem; color: #405867; }
+    .note { border-top: 1px solid #bfddd4; padding-top: 12px; }
+    .rescue { margin-top: 20px; }
+    .rescue > p { margin: 4px 0 14px; }
+    .empty { padding: 16px; border-radius: 8px; background: #f4f7f8; }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 0;
+      border-top: 1px solid #dce5e9;
+    }
+    .source { font-size: .85rem; color: #006b60; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: .85rem;
+      font-weight: 700;
+      margin-left: 6px;
+      background: #e5f4ef;
+      color: #00584d;
+    }
+    .warning { margin: 6px 6px 0 0; color: #85400a; background: #fff0d9; }
+    summary { padding: 12px 0; border-top: 1px solid #dce5e9; font-weight: 700; }
+    aside { padding: 22px 6px 0; }
+    aside p + p { margin-top: 6px; }
+    @media (max-width: 720px) {
+      main { padding: 26px 14px; }
+      .steps, .rescue { padding: 18px; }
+      ol { flex-direction: column; gap: 14px; }
+      li p { padding-left: 35px; }
+      article { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 </head>
 <body>
-<!--app:start-->
-<div class="app" id="app">
-  <header class="topbar">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="20" cy="12" r="3"></circle><path d="M4 5h6l5 7M4 19h6l5-7M4 12h11"></path></svg>
-      <input id="projName" class="proj-name" aria-label="プロジェクト名" spellcheck="false">
-    </div>
-    <div class="metrics" id="metrics" aria-live="polite"></div>
-    <div class="actions">
-      <label class="plan-picker" id="fileSwitchCtl" hidden>計画 <select id="fileSwitch" aria-label="同期するファイルを切り替える"></select></label>
-      <span class="save-state" id="saveState" aria-live="polite"></span>
-      <div class="mode-toggle" id="modeToggle" role="group" aria-label="閲覧と編集の切り替え">
-        <button type="button" data-mode="view" aria-pressed="true" title="見るだけ。データは変わりません"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>閲覧</button>
-        <button type="button" data-mode="edit" aria-pressed="false" title="タスクやつながりを変えられます"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"></path></svg>編集</button>
-      </div>
-      <button type="button" class="icon-btn" id="btnUndo" title="元に戻す（Ctrl+Z）" aria-label="元に戻す"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"></path></svg></button>
-      <button type="button" class="icon-btn" id="btnRedo" title="やり直す（Ctrl+Shift+Z）" aria-label="やり直す"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H9a5 5 0 0 0 0 10h2"></path></svg></button>
-      <div class="menu-wrap">
-        <button type="button" class="btn" id="btnMenu" aria-haspopup="true" aria-expanded="false">ファイル</button>
-        <div class="menu" id="menu" role="menu" hidden>
-          <button type="button" role="menuitem" data-cmd="new" data-needs-edit>新しいプロジェクト</button>
-          <button type="button" role="menuitem" data-cmd="import" data-needs-edit>JSON を読み込む…</button>
-          <button type="button" role="menuitem" data-cmd="export">JSON を書き出す…</button>
-          <button type="button" role="menuitem" data-cmd="backups">以前の版に戻す…</button>
-          <button type="button" role="menuitem" data-cmd="settings">プロジェクト設定…</button>
-          <button type="button" role="menuitem" data-cmd="members">担当者と名簿…</button>
-          <hr>
-          <button type="button" role="menuitem" data-cmd="fileOpen" data-needs-fs>ファイルを開いて同期…</button>
-          <button type="button" role="menuitem" data-cmd="fileSaveAs" data-needs-fs>ファイルに保存して同期…</button>
-          <button type="button" role="menuitem" data-cmd="fileRecent" data-needs-fs>最近のファイルと同期…</button>
-          <button type="button" role="menuitem" data-cmd="fileClose" data-needs-fs data-needs-file>ファイルを閉じる</button>
-          <hr>
-          <button type="button" role="menuitem" data-cmd="sample" data-needs-edit>サンプルを開く</button>
-          <div class="menu-foot" id="appVersion"></div>
-        </div>
-      </div>
-    </div>
+<main>
+  <header>
+    <h1>TOC-CCPM は新しいクラウド版へ移行しました</h1>
+    <p>旧版で作成した計画は、JSON ファイルを使って引き継げます。</p>
+    <a class="action" href="https://toc-ccpm.toc-graph-demo.workers.dev" target="_blank" rel="noopener noreferrer">クラウド版を開く<span aria-hidden="true">↗</span></a>
   </header>
 
-  <div class="banner" id="banner" hidden></div>
+  <section class="steps">
+    <h2>計画を引き継ぐには</h2>
+    <ol role="list">
+      <li><strong><span>1</span>計画を保存</strong><p>下の一覧で、必要な計画ごとに「JSON をダウンロード」を押します。</p></li>
+      <li><strong><span>2</span>ログイン</strong><p>「クラウド版を開く」を押し、新しいタブでログインします。</p></li>
+      <li><strong><span>3</span>計画を読み込む</strong><p>「JSON を読み込んで作成」を選び、保存したファイルを指定します。</p></li>
+    </ol>
+    <p class="note">確定済みの計画も確定状態のまま引き継げます。移行を確認するまで、旧版のブラウザデータとファイルは残しておいてください。</p>
+  </section>
 
-  <nav class="viewbar">
-    <div class="tabs" role="tablist" aria-label="ビュー"></div>
-    <div class="legend" aria-hidden="true"></div>
-    <label class="owner-filter" id="ownerFilterCtl" hidden title="選んだ担当者の作業だけを濃く表示します">担当者 <select id="ownerFilter" aria-label="担当者で絞り込む"></select></label>
-    <label class="level-toggle hide-done" id="hideDoneCtl" hidden title="完了した作業と到達したマイルストーンを隠し、残りの作業だけで並べ直します（表示だけで、計画は変えません）"><input type="checkbox" id="hideDone"> 完了を隠す<span id="hideDoneCount" aria-live="polite"></span></label>
-    <label class="level-toggle" id="levelCtl" hidden title="同じ担当者の作業が重ならないように、合流側の作業を前倒しして並べ直します"><input type="checkbox" id="levelToggle"> 山崩し</label>
-    <label class="jump" id="jumpCtl" hidden title="番号（#45 など）を入れて Enter で、その箱を選んで画面の中に出します（/ か # のキーでここへ）"># <input type="text" id="jumpNo" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="番号" aria-label="番号で箱を探す"><span class="jump-msg" id="jumpMsg" aria-live="polite"></span></label>
-    <div class="seg time-scale" id="scaleCtl" role="group" aria-label="横の縮尺" hidden>
-      <button type="button" data-scale="day" aria-pressed="true" title="1 日ずつ" aria-label="1 日ずつ表示">日</button>
-      <button type="button" data-scale="week" aria-pressed="false" title="週ごと（月曜に日付）" aria-label="週ごとに表示">週</button>
-      <button type="button" data-scale="month" aria-pressed="false" title="月ごと" aria-label="月ごとに表示">月</button>
-    </div>
-    <div class="zoom" id="zoomCtl">
-      <button type="button" class="icon-btn" data-zoom="out" aria-label="縮小">−</button>
-      <button type="button" class="btn small" data-zoom="fit">全体</button>
-      <button type="button" class="icon-btn" data-zoom="in" aria-label="拡大">＋</button>
-    </div>
-  </nav>
+  <section class="rescue">
+    <h2>このブラウザに保存された計画</h2>
+    <p class="meta">旧版を使っていた端末・ブラウザ・プロファイルで開いてください。このページは保存データを変更・送信しません。</p>
+    <noscript>保存データを確認するには、JavaScript を有効にしてページを開き直してください。</noscript>
+    <div id="plans"></div>
+  </section>
 
-  <main class="main">
-    <section class="stage" id="stage">
-      <svg id="canvas" class="canvas" aria-label="ネットワーク図">
-        <defs>
-          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" class="hatch-bg"></rect>
-            <line x1="0" y1="0" x2="0" y2="6" class="hatch-line"></line>
-          </pattern>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow-head"></path></marker>
-          <marker id="arrowCrit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow-head crit"></path></marker>
-          <marker id="arrowSel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="arrow-head sel"></path></marker>
-        </defs>
-        <g id="viewport"></g>
-      </svg>
-      <div class="list-view" id="listView" hidden></div>
-      <div class="list-view kanban-view" id="kanbanView" hidden></div>
-      <p class="stage-hint" id="stageHint"></p>
-    </section>
-    <aside class="panel" id="panel" aria-label="詳細"></aside>
-  </main>
-</div>
+  <aside>
+    <p><strong>ファイルで管理していた方</strong>　手元の計画 JSON はそのままクラウド版に読み込めます。手順 2 から進めてください。</p>
+    <p><strong>名簿を使っていた方</strong>　旧名簿ページ（resources.html）の名簿 JSON は、ブラウザ内には保存されていません。手元に保存した名簿ファイルをご確認ください。</p>
+  </aside>
+</main>
+<script>
+  "use strict";
 
-<div class="modal-back" id="modal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h2 id="modalTitle"></h2>
-    <div id="modalBody"></div>
-  </div>
-</div>
-<div class="toast" id="toast" role="status" hidden></div>
-<!-- 種類で絞り込まない（macOS では .json でも選べないことがあるため）。中身は読み込むときに確かめる -->
-<input type="file" id="fileInput" hidden>
-<input type="file" id="rosterInput" accept=".json,application/json" hidden>
-<!--app:end-->
-<!-- ドメイン層 -->
-<script src="src/domain/dates.js"></script>
-<script src="src/domain/holidays.js"></script>
-<script src="src/domain/calendar.js"></script>
-<script src="src/domain/baseline.js"></script>
-<script src="src/domain/odsc.js"></script>
-<script src="src/domain/project.js"></script>
-<script src="src/domain/members.js"></script>
-<script src="src/domain/roster.js"></script>
-<script src="src/domain/roster-import.js"></script>
-<script src="src/domain/network.js"></script>
-<script src="src/domain/schedule.js"></script>
-<!-- アプリケーション層 -->
-<script src="src/application/history.js"></script>
-<script src="src/application/project-service.js"></script>
-<script src="src/application/sync-service.js"></script>
-<script src="src/application/file-scope.js"></script>
-<script src="src/application/backup-service.js"></script>
-<script src="src/application/file-sync-service.js"></script>
-<script src="src/application/roster-watch-service.js"></script>
-<!-- インフラ層 -->
-<script src="src/infrastructure/browser-cache.js"></script>
-<script src="src/infrastructure/file-repository.js"></script>
-<script src="src/infrastructure/roster-reader.js"></script>
-<script src="src/infrastructure/server-repository.js"></script>
-<script src="src/infrastructure/sample-project.js"></script>
-<script src="src/infrastructure/app-version.js"></script>
-<!-- 表示層 -->
-<script src="src/presentation/format.js"></script>
-<script src="src/presentation/view-context.js"></script>
-<script src="src/presentation/node-card.js"></script>
-<script src="src/presentation/network-layout.js"></script>
-<script src="src/presentation/network-view.js"></script>
-<script src="src/presentation/gantt-parts.js"></script>
-<script src="src/presentation/timeline-view.js"></script>
-<script src="src/presentation/summary-view.js"></script>
-<script src="src/presentation/resource-view.js"></script>
-<script src="src/presentation/list-view.js"></script>
-<script src="src/presentation/kanban-view.js"></script>
-<script src="src/presentation/header.js"></script>
-<script src="src/presentation/inspector.js"></script>
-<script src="src/presentation/members-window.js"></script>
-<script src="src/presentation/viewport.js"></script>
-<script src="src/presentation/shell.js"></script>
-<script src="src/presentation/plan-view.js"></script>
-<script src="src/presentation/controller.js"></script>
-<!-- 組み立て -->
-<script src="src/main.js"></script>
+  const planKey = "toc-backward-network:v1";
+  const filePrefix = planKey + ":file:";
+  const backupsKey = "toc-backward-network:backups:v1";
+  const maxBytes = 512 * 1024;
+  const plans = document.getElementById("plans");
+
+  function add(parent, tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    parent.append(node);
+    return node;
+  }
+
+  function filename(name, suffix = "") {
+    const clean = name.replace(/[\\/:*?"<>|\x00-\x1f]+/g, "_").replace(/^[\s.]+|[\s.]+$/g, "");
+    const base = Array.from(clean).slice(0, 80 - suffix.length).join("").replace(/[\s.]+$/g, "");
+    return (base || "toc-ccpm-plan") + suffix;
+  }
+
+  function downloadButton(row, label, name, blob) {
+    const button = add(row, "button", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    });
+  }
+
+  function showRaw(parent, key, raw) {
+    const row = add(parent, "article");
+    const info = add(row, "div");
+    add(info, "h3", "計画として読み取れないデータ");
+    add(info, "p", key, "meta");
+    add(info, "p", "復旧用に元の内容を保存できます。読み込みには修復が必要です。", "meta");
+    downloadButton(row, "元データをダウンロード", filename(key) + ".raw.txt",
+      new Blob([raw], { type: "text/plain;charset=utf-8" }));
+  }
+
+  function parseDate(value) {
+    if (typeof value !== "string" && typeof value !== "number") return null;
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) ? date : null;
+  }
+
+  function showPlan(parent, doc, source, backupDate) {
+    if (!Array.isArray(doc?.tasks)) throw new Error("作業一覧がありません");
+    const project = doc.project || {};
+    const name = typeof project.name === "string" ? project.name.trim() : "";
+    const count = doc.tasks.filter(t => t && t.kind === "task").length;
+    const schema = ["string", "number"].includes(typeof doc.schema) ? doc.schema : "不明";
+    const updated = parseDate(project.updatedAt);
+    const type = "application/json;charset=utf-8";
+    let blob = new Blob([JSON.stringify(doc, null, 2)], { type });
+    if (blob.size > maxBytes) blob = new Blob([JSON.stringify(doc)], { type });
+
+    const row = add(parent, "article");
+    const info = add(row, "div");
+    const origin = add(info, "p", source, "source");
+    add(info, "h3", name || "無題の計画");
+    const state = project.baseline ? "実行中（確定済み）" : "計画中";
+    const meta = [count + " 件の作業", state, "schema " + schema];
+    if (updated) meta.push("更新 " + updated.toLocaleString("ja-JP"));
+    add(info, "p", meta.join(" ｜ "), "meta");
+    if (Array.isArray(doc.members) && doc.members.length > 10) {
+      add(info, "span", "担当者 " + doc.members.length + " 名（クラウド無料版の上限は 10 名）", "badge warning");
+    }
+    if (blob.size > maxBytes) {
+      add(info, "span", "クラウド版の上限 512 KiB を超えています", "badge warning");
+    }
+
+    let suffix = "";
+    if (backupDate !== undefined) {
+      const date = backupDate || updated || new Date();
+      suffix = "_" + date.toISOString().slice(0, 19).replace(/:/g, "-") + "Z";
+    }
+    downloadButton(row, "JSON をダウンロード", filename(name, suffix) + ".json", blob);
+    return origin;
+  }
+
+  function showBackups(entries) {
+    if (!Array.isArray(entries)) throw new Error("控えの一覧がありません");
+    if (!entries.length) return;
+    const details = add(plans, "details");
+    const summary = add(details, "summary", "以前の計画の控え");
+    add(summary, "span", entries.length + " 件", "badge");
+    entries.forEach((entry, i) => {
+      const saved = parseDate(entry?.at);
+      const label = "控え " + (i + 1) + (saved ? " ・ " + saved.toLocaleString("ja-JP") : "");
+      try {
+        showPlan(details, entry?.doc, label, saved);
+      } catch {
+        showRaw(details, backupsKey + "[" + i + "]", JSON.stringify(entry));
+      }
+    });
+  }
+
+  // 名前は補助情報。取得できなくても、計画の保存はすぐに利用できる。
+  async function showFileNames(labels) {
+    const dbName = "toc-backward-network";
+    try {
+      const factory = window.indexedDB;
+      if (!factory?.databases) return;
+      const databases = await factory.databases();
+      if (!databases.some(db => db.name === dbName)) return;
+      const db = await new Promise((resolve, reject) => {
+        const req = factory.open(dbName);
+        // 列挙と open の間に削除された場合も、空の DB を残さない。
+        req.onupgradeneeded = () => req.transaction.abort();
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => resolve(req.result);
+      });
+      try {
+        if (!db.objectStoreNames.contains("files")) return;
+        const recent = db.transaction("files", "readonly").objectStore("files").get("recent");
+        recent.onsuccess = () => {
+          if (!Array.isArray(recent.result)) return;
+          for (const item of recent.result) {
+            const label = labels.get(item?.id);
+            if (label && typeof item.name === "string" && item.name.trim()) {
+              label.textContent = "同期ファイル ・ " + item.name;
+            }
+          }
+        };
+      } finally {
+        db.close();
+      }
+    } catch {
+      // IndexedDB の使用が制限されているときはファイル ID を表示する。
+    }
+  }
+
+  function loadPlans() {
+    const labels = new Map();
+    let unavailable = false;
+    function read(key, display) {
+      let raw;
+      try {
+        raw = localStorage.getItem(key);
+      } catch {
+        unavailable = true;
+        return;
+      }
+      if (raw === null) return;
+      try {
+        display(JSON.parse(raw));
+      } catch {
+        showRaw(plans, key, raw);
+      }
+    }
+
+    read(planKey, doc => showPlan(plans, doc, "ブラウザ保存"));
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(filePrefix) || key === filePrefix) continue;
+        const id = key.slice(filePrefix.length);
+        read(key, doc => labels.set(id, showPlan(plans, doc, "同期ファイル ・ " + id)));
+      }
+    } catch {
+      unavailable = true;
+    }
+    read(backupsKey, showBackups);
+    if (labels.size) showFileNames(labels);
+    if (unavailable) {
+      add(plans, "p", "ブラウザの保存領域にアクセスできませんでした。サイトデータの利用設定をご確認ください。", "empty");
+    } else if (!plans.childElementCount) {
+      add(plans, "p", "このブラウザに保存された旧計画データは見つかりませんでした。", "empty");
+    }
+  }
+
+  loadPlans();
+</script>
 </body>
 </html>
